@@ -1,0 +1,159 @@
+PDF ANONYMIZER - START HERE
+===========================
+
+What it does
+------------
+Replaces patient data (names, dates of birth, phones, addresses, SSNs, MRNs, insurance
+and provider IDs, emails, provider and facility names) in PDF files with readable FAKE
+demo data. Works for text PDFs and, with an optional extra program, for scanned PDFs.
+
+* Everything runs on THIS computer. No internet is needed after setup, nothing is uploaded.
+* Your original files are never changed. Results are written as new files.
+
+!! A PERSON MUST OPEN AND READ EVERY OUTPUT FILE BEFORE IT IS SHARED. !!
+!! Automatic detection is never 100%.                                 !!
+
+
+What is in this folder
+----------------------
+  1-SETUP-Windows.bat     one-time setup on Windows   (double-click)
+  2-RUN-Windows.bat       anonymize the PDFs on Windows (double-click)
+  1-SETUP-Mac.command     one-time setup on Mac       (double-click)
+  2-RUN-Mac.command       anonymize the PDFs on Mac   (double-click)
+  3-DEBUG-Windows.bat     same as 2-RUN + a report to send for help (Windows)
+  3-DEBUG-Mac.command     same as 2-RUN + a report to send for help (Mac)
+  input\                  PUT YOUR PDF FILES HERE
+  output\                 RESULTS APPEAR HERE (a new dated sub-folder per run)
+  examples\               two invented (synthetic) test PDFs to try the tool safely
+  options.txt             optional settings (most people never need it)
+  app\                    the program itself - no need to open it
+                          (app\ADVANCED-README.md has all technical details)
+
+Keep the whole folder together. You can put it anywhere, e.g. Documents.
+
+
+STEP 1 - Unzip
+--------------
+Unzip the downloaded file (Windows: right-click > "Extract All..."; Mac: double-click it).
+Do NOT run the scripts from inside the zip preview - extract first.
+
+
+STEP 2 - Install Python (only if you do not have it)
+----------------------------------------------------
+The setup script checks this for you. If Python 3.10 or newer is missing, it opens
+https://www.python.org/downloads/ and tells you what to do:
+
+  Windows: download and run the installer. On the FIRST screen tick
+           "Add python.exe to PATH", then click "Install Now".
+  Mac:     download the macOS installer and run it with the default options.
+
+To check yourself:
+  Windows: open "Command Prompt" and type   py --version
+  Mac:     open "Terminal" and type          python3 --version
+  You need 3.10 or higher.
+
+
+STEP 3 - Run the setup once
+---------------------------
+Windows: double-click  1-SETUP-Windows.bat
+  If a blue "Windows protected your PC" window appears: click "More info" > "Run anyway".
+  (Windows shows this for every script downloaded from the internet.)
+
+Mac: double-click  1-SETUP-Mac.command
+  If the Mac says it "cannot be opened" or "cannot verify the developer":
+    - Click "Done"/"OK". Open System Settings > Privacy & Security, scroll down and
+      click "Open Anyway" next to the message about 1-SETUP-Mac.command. Confirm.
+    - On older macOS versions you can instead right-click the file > Open > Open.
+  If it opens in a text editor instead of running, use the Terminal way:
+    open Terminal, type  bash  and a space, drag 1-SETUP-Mac.command into the
+    Terminal window, press Enter. (Same for 2-RUN-Mac.command later.)
+
+The setup needs internet for about one minute (it downloads the PDF library
+PyMuPDF). It installs ONLY into the "app" folder - delete the folder and it is gone.
+At the end it shows an installation check, for example:
+
+  Python:    3.12.4
+  PyMuPDF:   1.26.7  OK
+  OCR/scans: OK  ...      (or "NOT available" - then see step 4)
+
+
+STEP 4 - Optional: support for SCANNED PDFs (Tesseract OCR)
+-----------------------------------------------------------
+Only needed if some of your PDFs are scans (pictures of paper). Text PDFs work without it.
+
+  Windows: download the installer from  https://github.com/UB-Mannheim/tesseract/wiki
+           Run it with the default options and install folder (keep "English" ticked).
+  Mac:     install Homebrew from https://brew.sh  (one command it shows you), then in
+           Terminal:   brew install tesseract
+
+The run script finds Tesseract in its standard place automatically. Run
+1-SETUP again any time to see the check: "OCR/scans: OK" means it works.
+Without Tesseract, scanned files are reported and NOT written (on purpose, so a
+scan is never passed on half-anonymized).
+
+
+STEP 5 - Anonymize
+------------------
+1. Copy your PDF files into the  input  folder.
+   (First time? Copy the two files from  examples  instead, to see how it works.)
+2. Double-click  2-RUN-Windows.bat  (Windows)  or  2-RUN-Mac.command  (Mac).
+3. A window shows the progress. When it is finished, the results folder opens:
+      output\<date_time>\<name>_anonymized.pdf
+4. Read the SUMMARY at the end of the window. One line per file:
+      WRITTEN, 23 replacements        = file anonymized (still review it, step 6)
+      NOT WRITTEN - 0 replacements    = nothing was recognised in that file, so NO
+                                        output was made (it would be identical to the
+                                        original). See "Nothing was replaced" below.
+      NOT WRITTEN - page(s) need OCR  = scanned file and Tesseract is missing (step 4)
+      LEAK CHECK FAILED / ERROR       = read the message; that file needs attention
+5. Move the originals OUT of the input folder when you are done, so they are not
+   processed again next time.
+
+
+STEP 6 - Review every output file (required)
+--------------------------------------------
+Before sharing any output file:
+  [ ] The window showed "LEAK CHECK: OK" and no WARNING for that file.
+  [ ] You opened the PDF and read every page: names, dates of birth, phones,
+      addresses, IDs.
+  [ ] You looked at images, logos, signatures, stamps, headers/footers, small print.
+      (Images are NEVER changed by this tool.)
+  [ ] For scans: OCR can misread text, and misread text is not replaced. Read extra carefully.
+The tool only finds names that appear after a known label ("Patient Name:", "Guardian:",
+...) or in a labeled table column. Labels can be added in app\rules.json
+(see app\ADVANCED-README.md, "Adapting to your reports").
+
+
+If something goes wrong
+-----------------------
+* "Python ... was NOT found" although you installed it
+    Windows: re-run the Python installer > "Modify"/"Repair" and make sure "Add to PATH"
+             (or "Add Python to environment variables") is ticked. Then restart the PC.
+    Mac:     close the Terminal window completely (Cmd+Q) and try again.
+* "SETUP FAILED" while installing PyMuPDF
+    Usually no internet, or a company network blocks pypi.org. Try another network, or ask
+    IT to allow https://pypi.org and https://files.pythonhosted.org.
+* "The tool is not installed yet"
+    Run 1-SETUP first. If you moved or renamed the folder, run 1-SETUP again.
+* "NOT WRITTEN - 0 replacements" (nothing was replaced)
+    The tool did not recognise any patient data in that file. Usually its labels are
+    worded differently (e.g. "Beneficiary" instead of "Patient Name"). Do this:
+      1. Run 3-DEBUG (Windows: 3-DEBUG-Windows.bat, Mac: 3-DEBUG-Mac.command).
+      2. A file DEBUG-REPORT_<date>.txt opens. It contains NO patient data and no file
+         names - only page structure, counts and which known label words were seen.
+         Read it anyway before sending.
+      3. Send that report, plus the exact label words your PDF uses (for example
+         "Pt Name:", "Birth date:") - just the labels, never the values.
+    You can also add label words yourself in app\rules.json.
+* The window closes immediately (Windows)
+    Open Command Prompt, drag 2-RUN-Windows.bat into it, press Enter, and read the message.
+* To uninstall: delete the whole PDF-Anonymizer folder. Nothing else was installed
+  (except Python / Tesseract, if you installed them yourself).
+
+
+About an .exe file
+------------------
+This package is a folder with double-click scripts, not an .exe. A real Windows .exe
+has to be built and tested on a Windows computer (for example with PyInstaller), and
+unsigned home-made .exe files are often blocked by antivirus or company IT. The scripts
+above do the same job and you can see exactly what they run.

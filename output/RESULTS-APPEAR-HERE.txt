@@ -1,0 +1,6 @@
+Every run creates a new sub-folder here named with the date and time, for example
+  2026-12-11_21-30-05
+with one "<name>_anonymized.pdf" for every input file.
+
+A PERSON MUST OPEN AND READ EVERY OUTPUT FILE BEFORE IT IS SHARED.
+Automatic detection is never 100%.

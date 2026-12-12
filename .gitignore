@@ -1,0 +1,13 @@
+# local environment and caches
+app/.venv/
+__pycache__/
+*.pyc
+
+# NEVER commit patient files or results: real or test PDFs go only in your local input/ and output/
+input/*
+!input/PUT-YOUR-PDF-FILES-HERE.txt
+output/*
+!output/RESULTS-APPEAR-HERE.txt
+
+# built packages
+*.zip

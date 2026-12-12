@@ -1,0 +1,5 @@
+Put the PDF files you want to anonymize into this folder (sub-folders are fine).
+Then double-click 2-RUN-Windows.bat (Windows) or 2-RUN-Mac.command (Mac).
+
+The originals in this folder are never changed.
+When you are done, move the originals out of this folder so they are not processed again.

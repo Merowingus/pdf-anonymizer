@@ -1,0 +1,23 @@
+# Optional settings for 2-RUN. Most people never need to change this file.
+# To switch an option ON, remove the "#" at the start of its line and save the file.
+# Full list of options: app/ADVANCED-README.md, section "All options".
+
+# Also replace ALL dates (visit dates, report dates), not only dates of birth:
+# --all-dates
+
+# Make 3 differently-faked copies of every file (name_demo01.pdf, name_demo02.pdf, ...):
+# --variants 3
+
+# Same fake values every time for the same input (repeatable result):
+# --seed 42
+
+# Scanned PDFs in other languages (Tesseract language data must be installed), sharper OCR:
+# --ocr-lang eng+spa
+# --ocr-dpi 400
+
+# Do not read scanned pages at all (they are reported, and those files are not written):
+# --no-ocr
+
+# Write the output even if NOTHING was replaced (normally such files are skipped,
+# because they would be identical to the original):
+# --allow-unchanged
