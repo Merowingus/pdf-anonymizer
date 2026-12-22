@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git -C \"$CLAUDE_PROJECT_DIR\" pull --rebase --autostash 2>&1 || echo 'git pull --rebase failed: resolve the conflicts (or run git rebase --abort) before working'",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
