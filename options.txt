@@ -1,4 +1,4 @@
-# Optional settings for 2-RUN. Most people never need to change this file.
+# Optional settings for 2-RUN (the window does not use this file). Most people never need to change this file.
 # To switch an option ON, remove the "#" at the start of its line and save the file.
 # Full list of options: app/ADVANCED-README.md, section "All options".
 
@@ -11,8 +11,7 @@
 # Same fake values every time for the same input (repeatable result):
 # --seed 42
 
-# Scanned PDFs in other languages (Tesseract language data must be installed), sharper OCR:
-# --ocr-lang eng+spa
+# Sharper reading of scanned pages (slower):
 # --ocr-dpi 400
 
 # Do not read scanned pages at all (they are reported, and those files are not written):

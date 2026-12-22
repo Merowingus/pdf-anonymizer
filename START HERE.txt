@@ -5,7 +5,10 @@ What it does
 ------------
 Replaces patient data (names, dates of birth, phones, addresses, SSNs, MRNs, insurance
 and provider IDs, emails, provider and facility names) in PDF files with readable FAKE
-demo data. Works for text PDFs and, with an optional extra program, for scanned PDFs.
+demo data. Works for text PDFs and for scanned PDFs (Tesseract OCR is installed by the setup).
+
+!! ENGLISH DOCUMENTS ONLY. In other languages, patient data can stay in the result, !!
+!! even when the leak check says OK.                                                !!
 
 * Everything runs on THIS computer. No internet is needed after setup, nothing is uploaded.
 * Your original files are never changed. Results are written as new files.
@@ -17,12 +20,13 @@ demo data. Works for text PDFs and, with an optional extra program, for scanned 
 What is in this folder
 ----------------------
   1-SETUP-Windows.bat     one-time setup on Windows   (double-click)
-  2-RUN-Windows.bat       anonymize the PDFs on Windows (double-click)
+  PDF-Anonymizer-Windows.bat   opens the program window on Windows (double-click)
+  2-RUN-Windows.bat       the same work without the window: all PDFs in  input\
   1-SETUP-Mac.command     one-time setup on Mac       (double-click)
   2-RUN-Mac.command       anonymize the PDFs on Mac   (double-click)
   3-DEBUG-Windows.bat     same as 2-RUN + a report to send for help (Windows)
   3-DEBUG-Mac.command     same as 2-RUN + a report to send for help (Mac)
-  input\                  PUT YOUR PDF FILES HERE
+  input\                  PDF files for 2-RUN (the window takes files from any folder)
   output\                 RESULTS APPEAR HERE (a new dated sub-folder per run)
   examples\               two invented (synthetic) test PDFs to try the tool safely
   options.txt             optional settings (most people never need it)
@@ -38,19 +42,12 @@ Unzip the downloaded file (Windows: right-click > "Extract All..."; Mac: double-
 Do NOT run the scripts from inside the zip preview - extract first.
 
 
-STEP 2 - Install Python (only if you do not have it)
-----------------------------------------------------
-The setup script checks this for you. If Python 3.10 or newer is missing, it opens
-https://www.python.org/downloads/ and tells you what to do:
-
-  Windows: download and run the installer. On the FIRST screen tick
-           "Add python.exe to PATH", then click "Install Now".
-  Mac:     download the macOS installer and run it with the default options.
-
-To check yourself:
-  Windows: open "Command Prompt" and type   py --version
-  Mac:     open "Terminal" and type          python3 --version
-  You need 3.10 or higher.
+STEP 2 - Python (installed for you)
+-----------------------------------
+Nothing to do. The setup script in step 3 checks for Python 3.10 or newer and installs
+it if it is missing (Windows: with winget, or a download from python.org; Mac: with
+Homebrew). If the automatic install fails, it opens https://www.python.org/downloads/
+and tells you what to do (Windows: tick "Add python.exe to PATH" on the first screen).
 
 
 STEP 3 - Run the setup once
@@ -68,8 +65,8 @@ Mac: double-click  1-SETUP-Mac.command
     open Terminal, type  bash  and a space, drag 1-SETUP-Mac.command into the
     Terminal window, press Enter. (Same for 2-RUN-Mac.command later.)
 
-The setup needs internet for about one minute (it downloads the PDF library
-PyMuPDF). It installs ONLY into the "app" folder - delete the folder and it is gone.
+The setup needs internet (the first run can take several minutes if Python and
+Tesseract must be installed). The tool itself goes ONLY into the "app" folder.
 At the end it shows an installation check, for example:
 
   Python:    3.12.4
@@ -77,23 +74,32 @@ At the end it shows an installation check, for example:
   OCR/scans: OK  ...      (or "NOT available" - then see step 4)
 
 
-STEP 4 - Optional: support for SCANNED PDFs (Tesseract OCR)
------------------------------------------------------------
-Only needed if some of your PDFs are scans (pictures of paper). Text PDFs work without it.
+STEP 4 - Scanned PDFs (Tesseract OCR, installed by the setup)
+--------------------------------------------------------------
+The setup script in step 3 also installs Tesseract OCR and its English language data
+(stored in the app folder). Pages are checked one by one: text is used where it exists,
+and scanned pages are read with OCR.
 
-  Windows: download the installer from  https://github.com/UB-Mannheim/tesseract/wiki
-           Run it with the default options and install folder (keep "English" ticked).
-  Mac:     install Homebrew from https://brew.sh  (one command it shows you), then in
-           Terminal:   brew install tesseract
+  Windows: Windows asks for permission ONCE while Tesseract installs - click Yes.
+  Mac:     the setup installs Homebrew first if it is missing. It asks for your Mac
+           password and may install Apple command line tools (this can take a while).
 
-The run script finds Tesseract in its standard place automatically. Run
-1-SETUP again any time to see the check: "OCR/scans: OK" means it works.
+At the end the setup shows an installation check: "OCR/scans: OK" means it works.
+If it says "SETUP INCOMPLETE", read the lines below it and run 1-SETUP again.
 Without Tesseract, scanned files are reported and NOT written (on purpose, so a
 scan is never passed on half-anonymized).
 
 
 STEP 5 - Anonymize
 ------------------
+Windows, with the window:
+1. Double-click  PDF-Anonymizer-Windows.bat
+2. Click "Add PDFs..." or "Add folder...". (First time? Try the two files from  examples .)
+3. Click "Run". Each run gets a new dated folder. "Open results" opens it.
+4. Read the log. [OK] = the leak check passed. [CHECK], [SKIP] or [ERROR] = that file needs
+   attention. Then review every result (step 6).
+
+Mac, or Windows without the window:
 1. Copy your PDF files into the  input  folder.
    (First time? Copy the two files from  examples  instead, to see how it works.)
 2. Double-click  2-RUN-Windows.bat  (Windows)  or  2-RUN-Mac.command  (Mac).
@@ -105,6 +111,7 @@ STEP 5 - Anonymize
                                         output was made (it would be identical to the
                                         original). See "Nothing was replaced" below.
       NOT WRITTEN - page(s) need OCR  = scanned file and Tesseract is missing (step 4)
+      LOOK AT PAGES [..]              = these scanned pages are blank or unreadable
       LEAK CHECK FAILED / ERROR       = read the message; that file needs attention
 5. Move the originals OUT of the input folder when you are done, so they are not
    processed again next time.
@@ -113,11 +120,11 @@ STEP 5 - Anonymize
 STEP 6 - Review every output file (required)
 --------------------------------------------
 Before sharing any output file:
-  [ ] The window showed "LEAK CHECK: OK" and no WARNING for that file.
+  [ ] The leak check passed and there is no warning for that file.
   [ ] You opened the PDF and read every page: names, dates of birth, phones,
       addresses, IDs.
   [ ] You looked at images, logos, signatures, stamps, headers/footers, small print.
-      (Images are NEVER changed by this tool.)
+      (Photos get a black box, but logos, signatures and stamps are NOT changed.)
   [ ] For scans: OCR can misread text, and misread text is not replaced. Read extra carefully.
 The tool only finds names that appear after a known label ("Patient Name:", "Guardian:",
 ...) or in a labeled table column. Labels can be added in app\rules.json
@@ -147,8 +154,8 @@ If something goes wrong
     You can also add label words yourself in app\rules.json.
 * The window closes immediately (Windows)
     Open Command Prompt, drag 2-RUN-Windows.bat into it, press Enter, and read the message.
-* To uninstall: delete the whole PDF-Anonymizer folder. Nothing else was installed
-  (except Python / Tesseract, if you installed them yourself).
+* To uninstall: delete the whole PDF-Anonymizer folder. Python, Tesseract (and Homebrew
+  on Mac) stay installed; remove them like any other program if you do not need them.
 
 
 About an .exe file

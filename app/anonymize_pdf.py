@@ -1158,12 +1158,15 @@ def _ocr_words_cli(page, lang: str, dpi: int):
         page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY, annots=False).save(str(png))
         env = dict(__import__("os").environ)
         try:
-            r = subprocess.run([exe, str(png), "stdout", "-l", lang, "--psm", "3", "tsv"], capture_output=True,
-                               text=True, encoding="utf-8", errors="replace", timeout=600, env=env)
+            r = subprocess.run([exe, str(png), "stdout", "-l", lang, "--psm", "3",
+                                "-c", "tessedit_create_tsv=1"],   # not the "tsv" config file: it can be missing
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600, env=env)
         except Exception:
             return None
         if r.returncode != 0 or not r.stdout:
             return None
+    if not r.stdout.startswith("level\t"):   # not a word table: never treat it as "no text on this page"
+        return None
     rows = csv.DictReader(io.StringIO(r.stdout), delimiter="\t", quoting=csv.QUOTE_NONE)
     lines: dict = {}
     for row in rows:
@@ -1195,7 +1198,10 @@ def ocr_page(page, lang: str, dpi: int):
 
 
 def ocr_text(page, lang: str, dpi: int) -> str:
-    tp = ocr_page(page, lang, dpi)
+    return textpage_text(page, ocr_page(page, lang, dpi))
+
+
+def textpage_text(page, tp) -> str:
     if isinstance(tp, dict):
         return "\n".join("".join(c["c"] for sp in ln["spans"] for c in sp["chars"])
                          for b in tp["blocks"] for ln in b["lines"])
@@ -1209,7 +1215,7 @@ def process(in_path: Path, out_path: Path, rules: Rules, faker: Faker, keep_anno
     doc = pymupdf.open(in_path)
     if doc.needs_pass:
         raise RuntimeError("PDF is password protected - unlock it first")
-    report = {"file": in_path.name, "pages": doc.page_count, "scanned_pages": [], "ocr_pages": [],
+    report = {"file": in_path.name, "pages": doc.page_count, "scanned_pages": [], "ocr_pages": [], "ocr_empty": [],
               "scan_text_pages": [], "pages_with_images": 0, "ocr_problem": None,
               "replaced": {}, "detected_values": {}, "leak_check": None, "output": None,
               "outline_pages": [], "debug_pages": [], "form_fields": 0, "form_fields_matched": 0}
@@ -1234,6 +1240,8 @@ def process(in_path: Path, out_path: Path, rules: Rules, faker: Faker, keep_anno
             # keep the page object alive: an OCR text page is only valid with its own page object
             textpages[page.number] = (page, ocr_page(page, ocr["lang"], ocr["dpi"]))
             report["ocr_pages"].append(page.number + 1)
+            if not textpage_text(*textpages[page.number]).strip():
+                report["ocr_empty"].append(page.number + 1)
         elif kind == "scan_text":
             report["scan_text_pages"].append(page.number + 1)
         elif page.get_images():
@@ -1446,6 +1454,10 @@ def main(argv=None) -> int:
             print(f"   replacements made:        {dict(sorted(rep['replaced'].items())) or 'none'}")
             if rep["ocr_pages"]:
                 print(f"   scanned pages read with OCR: {rep['ocr_pages']}  (OCR can misread text - review carefully)")
+            if rep["ocr_empty"]:
+                problems += 1
+                print(f"   WARNING: no text could be read on scanned pages {rep['ocr_empty']}. They are blank or "
+                      f"unreadable and were NOT anonymized. Look at them before sharing.")
             if rep["scan_text_pages"]:
                 print(f"   scanned pages with an existing text layer: {rep['scan_text_pages']}  "
                       f"(that layer was used; review the picture carefully)")
@@ -1478,6 +1490,8 @@ def main(argv=None) -> int:
                 print("            Run again with --debug and share that output (it has no patient data).")
             elif rep["leak_check"]:
                 status = f"WRITTEN, {total} replacements - LEAK CHECK FAILED"
+            elif rep["ocr_empty"]:
+                status = f"WRITTEN, {total} replacements - LOOK AT PAGES {rep['ocr_empty']} (no text read)"
             else:
                 status = f"WRITTEN, {total} replacements"
             summary.append((label, status))

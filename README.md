@@ -2,12 +2,17 @@
 
 Local tool that finds patient data in PDF files (names, dates of birth, phones, addresses, SSN, MRN,
 insurance/provider IDs, emails, provider and facility names) and replaces it with readable **fake demo data**,
-so the files can be used to train/test an email-fax-voicemail triage system. Photos are covered with a black box.
+so the files can be used for demos, tests and training. Photos are covered with a black box.
+**English documents only:** in other languages, patient data can stay in the result.
 Everything runs on the local machine; nothing is uploaded. A person must review every result.
 
 **Never commit real or test patient PDFs to this repository** (`.gitignore` blocks `input/` and `output/`).
 
+![PDF Anonymizer window with sample files](docs/screenshot.png)
+
 ## Use
+Windows: run `1-SETUP-Windows.bat` once, then open `PDF-Anonymizer-Windows.bat`. [Download the latest version](https://github.com/Merowingus/pdf-anonymizer/releases/latest/download/PDF-Anonymizer.zip).
+
 See `START HERE.txt` (end-user steps): `1-SETUP` once, put PDFs into `input/`, run `2-RUN`, read `output/`.
 `3-DEBUG` writes a structure-only report (no patient data) for troubleshooting. Technical details: `app/ADVANCED-README.md`.
 

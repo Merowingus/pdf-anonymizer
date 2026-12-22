@@ -2,7 +2,7 @@
 
 ## Purpose
 Local tool (`app/anonymize_pdf.py`, Python + PyMuPDF, tesseract for scans) that replaces patient data in PDFs
-with readable fake demo data. The output trains/tests an email-fax-voicemail triage system. Everything runs
+with readable fake demo data. The output is used for demos, tests and training. Everything runs
 on the user's machine. See `README.md` (design) and `START HERE.txt` (end-user steps).
 
 ## Hard rules
@@ -21,7 +21,7 @@ on the user's machine. See `README.md` (design) and `START HERE.txt` (end-user s
 ## Versions
 - Every build gets a version: update `VERSION.txt` (and `CHANGELOG.md`), zip as `PDF-Anonymizer-vX.Y.zip` with top
   folder `PDF-Anonymizer-vX.Y/`. Zips are not committed (`*.zip` ignored); keep old zips, never overwrite.
-- Zip contents: launchers, `app/` (no `.venv`/`__pycache__`), `examples/`, empty `input/` + `output/` placeholders.
+- Zip contents: launchers, `app/` with `app/assets/` (no `.venv`/`__pycache__`/`tessdata`), `examples/`, empty `input/` + `output/` placeholders.
 
 ## Testing
 - Use only synthetic PDFs: `examples/SYNTHETIC_*.pdf` and `app/make_sample_pdf.py`. Run

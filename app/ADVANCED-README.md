@@ -37,13 +37,15 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### OCR for scanned PDFs (optional, needed only for scans)
+### OCR for scanned PDFs (Tesseract)
 
-Scanned pages are read with the free **Tesseract OCR** program. Install it once:
+Scanned pages are read with the free **Tesseract OCR** program. The setup scripts
+(`1-SETUP-Windows.bat`, `1-SETUP-Mac.command`) install it if missing (winget / Homebrew) and download
+the English language data `eng` (tessdata_fast) into `app/tessdata`. `launcher.py` points
+`TESSDATA_PREFIX` there automatically. Manual install, if you run the script yourself:
 
-* **Windows:** installer from https://github.com/UB-Mannheim/tesseract/wiki (keep "English" selected).
-  Then add the install folder (e.g. `C:\Program Files\Tesseract-OCR`) to `PATH`, and set
-  `TESSDATA_PREFIX=C:\Program Files\Tesseract-OCR\tessdata`.
+* **Windows:** installer from https://github.com/UB-Mannheim/tesseract/wiki (keep "English" selected),
+  or `winget install UB-Mannheim.TesseractOCR`. Set `TESSDATA_PREFIX` to a folder with the `.traineddata` files.
 * **macOS:** `brew install tesseract`
 * **Ubuntu/Debian:** `sudo apt install tesseract-ocr`
 
@@ -73,8 +75,8 @@ python anonymize_pdf.py report.pdf -o out --seed 42
 # also replace ALL dates (visit dates, report dates), not only dates of birth
 python anonymize_pdf.py report.pdf -o out --all-dates
 
-# scanned PDFs: other OCR language(s), higher resolution
-python anonymize_pdf.py scan.pdf -o out --ocr-lang eng+spa --ocr-dpi 400
+# scanned PDFs: higher resolution
+python anonymize_pdf.py scan.pdf -o out --ocr-dpi 400
 
 # only some categories
 python anonymize_pdf.py report.pdf -o out --categories name,dob,phone,mrn
@@ -99,7 +101,7 @@ python anonymize_pdf.py sample -o sample_out --seed 7
 | `--mapping-file map.json` | Load/save the real -> fake mapping so the same patient gets the same fake name across runs. **This file contains real patient data. Keep it private and never share it.** |
 | `--keep-annotations` | Keep PDF comments/annotations (by default they are deleted, because they can contain PHI). |
 | `--no-ocr` | Do not OCR scanned pages (they are reported and the file is not written). |
-| `--ocr-lang` | Tesseract language(s), default `eng`. |
+| `--ocr-lang` | Tesseract language(s), default `eng`. **The detection rules know English only:** another language here makes scans readable, but patient data in them is not found. |
 | `--ocr-dpi` | OCR resolution, default 300. |
 | `--allow-scanned` | Write the output even if some scanned pages could **not** be OCR-ed. Those pages stay **unchanged**. |
 | `--debug` | Print the structure of every page (text layer yes/no, fonts, spans, images, drawings, form fields, which known labels were seen). File names are replaced by "file 1 of N". **No values are printed**, so it is safe to share. |

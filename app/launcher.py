@@ -44,6 +44,10 @@ TESSDATA_CANDIDATES = [
 
 def find_tessdata() -> None:
     """Point PyMuPDF at the Tesseract language data, so the user never has to set it by hand."""
+    bundled = APP / "tessdata"                 # filled by the setup script (English)
+    if (bundled / "eng.traineddata").is_file():
+        os.environ["TESSDATA_PREFIX"] = str(bundled)
+        return
     if os.environ.get("TESSDATA_PREFIX") and Path(os.environ["TESSDATA_PREFIX"]).is_dir():
         return
     for c in TESSDATA_CANDIDATES:
@@ -87,9 +91,12 @@ def ocr_status() -> str:
     import anonymize_pdf as anon  # noqa: E402  (imported here so tessdata is found first)
     reason = anon.ocr_available()
     if reason is None:
-        return f"OK (language data: {anon.pymupdf.get_tessdata()})"
+        tessdata = Path(os.environ.get("TESSDATA_PREFIX", ""))
+        langs = sorted(f.name[:-len(".traineddata")] for f in tessdata.glob("*.traineddata") if f.name != "osd.traineddata") \
+            if tessdata.is_dir() else []
+        return f"OK (languages: {', '.join(langs) or 'unknown'}; data: {tessdata})"
     return (f"NOT available - {reason}.\n"
-            "           Text PDFs work fine. Scanned PDFs need Tesseract: see 'START HERE.txt', step 4.")
+            "           Text PDFs work fine. Scanned PDFs need Tesseract: run the setup script again, or see 'START HERE.txt', step 4.")
 
 
 def check() -> int:
